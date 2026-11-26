@@ -161,6 +161,16 @@ function createServer(options = {}) {
     try {
       const requestUrl = new URL(request.url, "http://127.0.0.1");
 
+      if (request.method === "GET" && requestUrl.pathname === "/healthz") {
+        response.writeHead(200, {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff"
+        });
+        response.end(JSON.stringify({ status: "ok" }));
+        return;
+      }
+
       if (request.method === "GET" && (requestUrl.pathname === "/" || requestUrl.pathname === "/index.html")) {
         const html = await fs.readFile(indexPath);
         response.writeHead(200, {
@@ -211,8 +221,9 @@ if (require.main === module) {
     console.error("PORT must be an integer between 1 and 65535.");
     process.exitCode = 1;
   } else {
-    createServer().listen(port, "127.0.0.1", () => {
-      console.log(`CareerLens AI is running at http://127.0.0.1:${port}`);
+    const host = process.env.HOST ?? "127.0.0.1";
+    createServer().listen(port, host, () => {
+      console.log(`CareerLens AI is listening on ${host}:${port}`);
     });
   }
 }

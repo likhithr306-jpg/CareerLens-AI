@@ -22,6 +22,12 @@ test("serves the app from the site root", async () => {
   assert.match(await response.text(), /CareerLens AI/);
 });
 
+test("provides a health check for the hosting platform", async () => {
+  const response = await fetch(`${origin}/healthz`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: "ok" });
+});
+
 test("returns a clear setup error when no AI key is configured", async () => {
   const response = await fetch(`${origin}/api/analyze`, {
     method: "POST",
