@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <meta name="description" content="Private, practical AI coaching for your resume and next career move.">
+  <title>CareerLens AI — Your career, in focus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11131b;
+      --surface: #191c27;
+      --surface-raised: #202431;
+      --line: #2d3242;
+      --text: #f5f5f8;
+      --muted: #a4a9b8;
+      --accent: #b6a4ff;
+      --accent-strong: #9880ff;
+      --mint: #80dfc0;
+      --amber: #ffca83;
+      --red: #ff9aab;
+      --shadow: 0 22px 60px #07080d66;
+      font-family: "DM Sans", sans-serif;
+      font-synthesis: none;
+    }
+
+    body.light {
+      color-scheme: light;
+      --bg: #f5f5f9;
+      --surface: #fff;
+      --surface-raised: #f0eff7;
+      --line: #e3e3ec;
+      --text: #202233;
+      --muted: #686e80;
+      --accent: #7658e9;
+      --accent-strong: #6343da;
+      --mint: #147d60;
+      --amber: #9c5e0d;
+      --red: #c64058;
+      --shadow: 0 18px 48px #302b5210;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); transition: background .2s, color .2s; }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .app { min-height: 100vh; }
+    .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 5; display: flex; width: 248px; flex-direction: column; padding: 27px 17px 18px; border-right: 1px solid var(--line); background: var(--surface); transition: transform .2s ease; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 9px; margin-bottom: 42px; }
+    .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 13px; background: linear-gradient(145deg, #d4caff, #8768f5); color: #20183d; font: 800 20px Manrope, sans-serif; box-shadow: 0 8px 24px #a88cff38; }
+    .brand-name { font: 800 16px Manrope, sans-serif; letter-spacing: -.5px; }
+    .brand-name span { color: var(--accent); }
+    .nav-label { padding: 0 11px; margin: 0 0 10px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+    .nav { display: grid; gap: 5px; }
+    .nav button { display: flex; height: 44px; align-items: center; gap: 12px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); text-align: left; font-size: 13px; font-weight: 600; transition: background .16s, color .16s; }
+    .nav button:hover, .nav button[aria-current="page"] { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+    .nav button[aria-current="page"] { box-shadow: inset 2px 0 var(--accent); }
+    .nav-icon { display: grid; width: 20px; place-items: center; font-size: 17px; }
+    .side-note { margin-top: auto; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-raised); }
+    .side-note strong { font: 700 12px Manrope, sans-serif; }
+    .side-note p { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .sidebar-footer { padding: 17px 8px 0; margin-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .main { width: calc(100% - 248px); min-height: 100vh; margin-left: 248px; }
+    .topbar { position: sticky; top: 0; z-index: 4; display: flex; height: 72px; align-items: center; justify-content: space-between; padding: 0 40px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 93%, transparent); backdrop-filter: blur(14px); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb b { color: var(--text); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); font-size: 16px; }
+    .menu-button { display: none; }
+    .content { width: min(1240px, 100%); padding: 35px 40px 58px; margin: 0 auto; }
+    .view { display: none; animation: appear .24s ease; }
+    .view.active { display: block; }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .welcome { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+    .eyebrow { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font: 750 clamp(25px, 3vw, 35px)/1.2 Manrope, sans-serif; letter-spacing: -1.15px; }
+    .welcome p { margin-bottom: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .primary, .secondary { min-height: 41px; padding: 10px 15px; border-radius: 10px; font-size: 12px; font-weight: 700; transition: transform .16s, filter .16s, background .16s; }
+    .primary { border: 0; background: var(--accent); color: #1d1830; box-shadow: 0 7px 20px color-mix(in srgb, var(--accent) 22%, transparent); }
+    .primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+    .primary:disabled { cursor: not-allowed; opacity: .48; box-shadow: none; }
+    .secondary { border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+    .secondary:hover { background: var(--surface-raised); }
+    .grid { display: grid; gap: 16px; }
+    .stats { grid-template-columns: repeat(3, 1fr); margin-bottom: 17px; }
+    .card { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .stat-card { min-height: 126px; }
+    .stat-label { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .55px; text-transform: uppercase; }
+    .stat-value { margin: 13px 0 4px; font: 750 28px Manrope, sans-serif; letter-spacing: -1px; }
+    .stat-foot { color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .two-column { grid-template-columns: 1.15fr .85fr; margin-bottom: 17px; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .card-head h2 { margin: 0; font: 700 14px Manrope, sans-serif; }
+    .card-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .badge { flex: 0 0 auto; padding: 6px 8px; border: 1px solid var(--line); border-radius: 20px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .55px; }
+    .privacy-banner { display: flex; gap: 13px; padding: 15px; border: 1px solid color-mix(in srgb, var(--mint) 24%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--mint) 7%, var(--surface)); }
+    .privacy-icon { display: grid; width: 33px; height: 33px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--mint) 14%, transparent); color: var(--mint); }
+    .privacy-banner strong { font-size: 11px; }
+    .privacy-banner p { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .check-list { display: grid; gap: 13px; }
+    .check-row { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .check-row b { color: var(--text); }
+    .check-mark { color: var(--mint); font-weight: 700; }
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    .upload-layout { grid-template-columns: 1fr .83fr; align-items: start; }
+    .dropzone { display: grid; min-height: 132px; place-items: center; padding: 18px; border: 1px dashed color-mix(in srgb, var(--accent) 58%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--accent) 4%, var(--surface)); text-align: center; transition: background .16s, border-color .16s; }
+    .dropzone.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, var(--surface)); }
+    .dropzone p { margin: 0 0 9px; color: var(--muted); font-size: 11px; }
+    .dropzone small { display: block; margin-top: 8px; color: var(--muted); font-size: 9px; }
+    .resume-area, .job-area { width: 100%; min-height: 185px; padding: 13px; resize: vertical; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-raised); color: var(--text); font-size: 12px; line-height: 1.7; }
+    .resume-area:focus, .job-area:focus { border-color: var(--accent); outline: none; }
+    .resume-area::placeholder, .job-area::placeholder { color: var(--muted); }
+    .file-status { min-height: 17px; margin: 8px 0 0; color: var(--mint); font-size: 10px; }
+    .disclosure { margin-top: 17px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-raised); }
+    .consent { display: flex; align-items: flex-start; gap: 9px; color: var(--text); font-size: 10px; line-height: 1.6; }
+    .consent input { flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--accent-strong); }
+    .disclosure p { margin: 8px 0 0 22px; color: var(--muted); font-size: 9px; line-height: 1.6; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 14px; }
+    .helper { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .result { margin-top: 17px; }
+    .result-grid { display: grid; grid-template-columns: 150px 1fr; gap: 22px; align-items: center; }
+    .score-ring { --score: 0; display: grid; width: 132px; height: 132px; place-items: center; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--score) * 1%), var(--line) 0); }
+    .score-ring-inner { display: grid; width: 108px; height: 108px; align-content: center; justify-items: center; border-radius: 50%; background: var(--surface); }
+    .score-ring-inner b { font: 800 32px Manrope, sans-serif; letter-spacing: -1px; }
+    .score-ring-inner span { color: var(--muted); font-size: 9px; }
+    .result-summary { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .result-title { margin: 0 0 7px; font: 700 15px Manrope, sans-serif; }
+    .result-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+    .result-block { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-raised); }
+    .result-block h3 { margin-bottom: 10px; font: 700 11px Manrope, sans-serif; }
+    .result-block ul { display: grid; gap: 9px; padding: 0 0 0 16px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .skill-tag { padding: 6px 9px; border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line)); border-radius: 20px; color: var(--accent); font-size: 9px; }
+    .empty-state { padding: 26px 12px; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.7; }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .history-table th { padding: 11px 9px; border-bottom: 1px solid var(--line); color: var(--muted); text-align: left; font-size: 9px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+    .history-table td { padding: 13px 9px; border-bottom: 1px solid var(--line); }
+    .score-chip { padding: 5px 8px; border-radius: 20px; background: color-mix(in srgb, var(--mint) 13%, transparent); color: var(--mint); font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    .toast { position: fixed; right: 24px; bottom: 23px; z-index: 9; max-width: min(420px, calc(100vw - 32px)); padding: 13px 16px; transform: translateY(18px); border: 1px solid var(--line); border-radius: 11px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); font-size: 11px; line-height: 1.5; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { border-color: color-mix(in srgb, var(--red) 40%, var(--line)); }
+    .scrim { display: none; }
+    @media (max-width: 1050px) {
+      .content { padding: 30px 25px 48px; }
+      .topbar { padding: 0 25px; }
+      .two-column, .upload-layout { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { width: 270px; transform: translateX(-105%); box-shadow: var(--shadow); }
+      .sidebar.open { transform: translateX(0); }
+      .scrim.show { position: fixed; inset: 0; z-index: 4; display: block; background: #0008; }
+      .main { width: 100%; margin-left: 0; }
+      .menu-button { display: grid; }
+      .topbar { height: 63px; padding: 0 15px; }
+      .content { padding: 23px 15px 40px; }
+      .welcome { align-items: flex-start; flex-direction: column; }
+      .welcome .primary { width: 100%; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .two-column, .upload-layout, .result-columns { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+      .result-grid { grid-template-columns: 105px 1fr; gap: 15px; }
+      .score-ring { width: 100px; height: 100px; }
+      .score-ring-inner { width: 82px; height: 82px; }
+      .score-ring-inner b { font-size: 25px; }
+    }
+    @media (max-width: 390px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stat-value { font-size: 24px; }
+      .result-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="CareerLens AI home" data-view="dashboard" style="text-decoration:none;color:inherit">
+        <span class="brand-mark" aria-hidden="true">⌕</span>
+        <span class="brand-name">CareerLens <span>AI</span></span>
+      </a>
+      <p class="nav-label">YOUR WORKSPACE</p>
+      <nav class="nav" aria-label="Main navigation">
+        <button type="button" data-view="dashboard" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</button>
+        <button type="button" data-view="resume"><span class="nav-icon" aria-hidden="true">⌕</span>Resume coach</button>
+        <button type="button" data-view="match"><span class="nav-icon" aria-hidden="true">◎</span>Job match</button>
+        <button type="button" data-view="history"><span class="nav-icon" aria-hidden="true">◷</span>My history</button>
+      </nav>
+      <div class="side-note">
+        <strong>Your data, your choice</strong>
+        <p>Resume text is only sent to AI after you review the privacy notice and choose to analyze it.</p>
+      </div>
+      <div class="sidebar-footer">CareerLens AI is a coaching tool, not a hiring decision or a substitute for professional advice.</div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <main class="main">
+      <header class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" class="icon-button menu-button" id="menuButton" aria-label="Open navigation">☰</button>
+          <div class="crumb">Workspace&nbsp; / &nbsp;<b id="crumbTitle">Overview</b></div>
+        </div>
+        <button type="button" class="icon-button" id="themeButton" aria-label="Switch color theme" title="Switch color theme">☼</button>
+      </header>
+      <div class="content">
+        <section class="view active" id="view-dashboard" aria-labelledby="dashboardTitle">
+          <div class="welcome">
+            <div>
+              <div class="eyebrow">A clearer next step</div>
+              <h1 id="dashboardTitle">Make your experience stand out.</h1>
+              <p>Get thoughtful, practical feedback on your resume and how it fits a role.</p>
+            </div>
+            <button type="button" class="primary" data-navigate="resume">＋ &nbsp;Start a resume review</button>
+          </div>
+          <div class="grid stats">
+            <article class="card stat-card"><div class="stat-label">Latest resume score</div><div class="stat-value" id="statScore">—</div><div class="stat-foot" id="statScoreNote">Your first review is one step away.</div></article>
+            <article class="card stat-card"><div class="stat-label">Reviews on this device</div><div class="stat-value" id="statReviews">0</div><div class="stat-foot">Only a score and file name are saved here.</div></article>
+            <article class="card stat-card"><div class="stat-label">AI connection</div><div class="stat-value" style="font-size:20px">Private by choice</div><div class="stat-foot">No resume is sent until you approve it.</div></article>
+          </div>
+          <div class="grid two-column">
+            <article class="card">
+              <div class="card-head"><div><h2>A careful review, not a verdict</h2><p>Useful context for your next edit—not an automated hiring decision.</p></div><span class="badge">AI COACH</span></div>
+              <div class="check-list">
+                <div class="check-row"><span class="check-mark">✓</span><span><b>What is already working</b><br>Surface relevant experience, skills, and impact.</span></div>
+                <div class="check-row"><span class="check-mark">✓</span><span><b>Where to make it clearer</b><br>Get concrete suggestions you can decide to use.</span></div>
+                <div class="check-row"><span class="check-mark">✓</span><span><b>How to tailor it to a role</b><br>Compare your resume with a job description.</span></div>
+              </div>
+              <div class="quick-actions"><button type="button" class="primary" data-navigate="resume">Review my resume →</button><button type="button" class="secondary" data-navigate="match">Explore a job match</button></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2>Privacy, in plain language</h2><p>Know what happens before you choose.</p></div><span class="badge">YOU DECIDE</span></div>
+              <div class="privacy-banner"><div class="privacy-icon" aria-hidden="true">◇</div><div><strong>Nothing uploads automatically</strong><p>Files are read in this browser. When you select an AI action, extracted text is sent through this app's server to the configured OpenAI API.</p></div></div>
+              <p class="helper">This demo stores only your review score, date, and file name in this browser. Do not upload information you are not comfortable sharing with your configured AI provider.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-resume" aria-labelledby="resumeTitle">
+          <div class="welcome"><div><div class="eyebrow">RESUME COACH</div><h1 id="resumeTitle">A second pair of eyes.</h1><p>Upload or paste your resume, review the extracted text, then choose whether to send it for AI feedback.</p></div></div>
+          <div class="grid upload-layout">
+            <article class="card">
+              <div class="card-head"><div><h2>Your resume</h2><p>PDF, DOCX or TXT · Up to 10 MB. Text is extracted in your browser.</p></div><span class="badge">LOCAL PREVIEW</span></div>
+              <div class="dropzone" id="dropzone">
+                <div><p>Drop a file here or <button type="button" class="secondary" id="browseButton">browse files</button></p><small>PDFs need selectable text. Scanned-image OCR is not available in this demo.</small></div>
+              </div>
+              <input id="fileInput" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden>
+              <p class="file-status" id="fileStatus" aria-live="polite"></p>
+              <label for="resumeText" class="stat-label">Review or edit the extracted text before continuing</label>
+              <textarea class="resume-area" id="resumeText" maxlength="50000" placeholder="Upload a file, load the sample, or paste your resume here…"></textarea>
+              <div class="action-row"><button type="button" class="secondary" id="sampleButton">Load sample resume</button><button type="button" class="secondary" id="clearResumeButton">Clear text</button></div>
+              <div class="disclosure">
+                <label class="consent"><input type="checkbox" id="consentResume"><span>I understand that selecting “Analyze with AI” sends the resume text above to my app server and the configured OpenAI API for processing.</span></label>
+                <p>The app server does not save resume text. Review OpenAI's current data-use terms before using real personal information. History on this device stores only the file name, score, and date.</p>
+              </div>
+              <div class="action-row"><button type="button" class="primary" id="analyzeButton" disabled>Analyze with AI →</button><span class="helper" id="resumeHint">Add resume text and confirm the privacy notice to continue.</span></div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2>What you’ll get</h2><p>Structured feedback you can review and act on.</p></div><span class="badge">NOT A HIRING SCORE</span></div>
+              <div class="check-list">
+                <div class="check-row"><span class="check-mark">01</span><span><b>A contextual score</b><br>A starting point based on completeness, clarity, and evidence—not a prediction of success.</span></div>
+                <div class="check-row"><span class="check-mark">02</span><span><b>Strengths to preserve</b><br>Specific experience and achievements that deserve attention.</span></div>
+                <div class="check-row"><span class="check-mark">03</span><span><b>Suggestions to consider</b><br>Practical edits and skills to make more visible.</span></div>
+              </div>
+              <p class="helper">AI can make mistakes. Check every suggestion, and never add achievements or qualifications that are not true.</p>
+            </article>
+          </div>
+          <div id="analysisResult" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-match" aria-labelledby="matchTitle">
+          <div class="welcome"><div><div class="eyebrow">ROLE ALIGNMENT</div><h1 id="matchTitle">See where your story fits.</h1><p>Compare your resume to a job description and get a thoughtful, evidence-based gap review.</p></div></div>
+          <div class="grid upload-layout">
+            <article class="card">
+              <div class="card-head"><div><h2>Job description</h2><p>Paste the role details you want to compare.</p></div><span class="badge">PRIVATE UNTIL SENT</span></div>
+              <textarea class="job-area" id="jobText" maxlength="20000" placeholder="Paste a job description here…"></textarea>
+              <div class="action-row"><button type="button" class="secondary" id="jobSampleButton">Use example role</button><button type="button" class="primary" id="matchButton" disabled>Compare with AI →</button></div>
+              <div class="disclosure">
+                <label class="consent"><input type="checkbox" id="consentMatch"><span>I understand that comparing sends my resume text and this job description to my app server and the configured OpenAI API.</span></label>
+                <p>Your resume is the text currently in Resume Coach. Choose Resume Coach first if you need to upload or edit it.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="card-head"><div><h2>A useful comparison</h2><p>Context to support your own judgment.</p></div></div>
+              <div class="check-list">
+                <div class="check-row"><span class="check-mark">✓</span><span><b>Relevant evidence</b><br>Identify strengths that connect to the role.</span></div>
+                <div class="check-row"><span class="check-mark">✓</span><span><b>Potential gaps</b><br>Find requirements that could use clearer evidence.</span></div>
+                <div class="check-row"><span class="check-mark">✓</span><span><b>Next steps</b><br>Choose a few truthful, practical improvements.</span></div>
+              </div>
+              <p class="helper">The comparison is informational only. It is not a hiring recommendation or an objective measure of your worth or potential.</p>
+            </article>
+          </div>
+          <div id="matchResult" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="view-history" aria-labelledby="historyTitle">
+          <div class="welcome"><div><div class="eyebrow">YOUR JOURNEY</div><h1 id="historyTitle">Your review history.</h1><p>Only saved on this browser. Resume text is never included in this history.</p></div></div>
+          <article class="card">
+            <div class="card-head"><div><h2>Recent resume reviews</h2><p id="historyCaption">No reviews yet.</p></div><button type="button" class="secondary" id="clearHistoryButton">Clear history</button></div>
+            <div class="table-wrap"><table class="history-table"><thead><tr><th>Resume</th><th>Date</th><th>Score</th><th>Type</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => [...document.querySelectorAll(selector)];
+      const sampleResume = `SAMIRA PATEL
+Computer Science Student | samira.patel@email.com | linkedin.com/in/samirapatel
+
+SUMMARY
+Computer science student who enjoys building accessible web experiences. Seeking a frontend engineering internship where I can contribute JavaScript fundamentals and collaborative problem-solving.
+
+EDUCATION
+B.S. Computer Science — Northstar University | Expected May 2026 | GPA: 3.7/4.0
+Relevant coursework: Data Structures, Web Development, Database Systems
+
+SKILLS
+JavaScript, TypeScript, React, HTML, CSS, Python, SQL, Git, Figma, REST APIs, Communication
+
+PROJECTS
+Campus Connect — React, TypeScript
+Built a student community platform with event discovery and responsive interfaces. Improved page load performance by 28% through component optimization.
+
+EXPERIENCE
+Web Development Intern — Brightside Labs | Summer 2025
+Developed reusable React components and collaborated with design and QA teams.`;
+      const sampleJob = `Frontend Engineering Intern
+We are looking for a curious engineer to help build accessible web products. Requirements include JavaScript, TypeScript, React, HTML, CSS, REST APIs, Git, responsive design, testing, communication, and problem solving. Experience with Node.js, Agile teamwork, and Figma is a plus.`;
+      const pageTitles = {
+        dashboard: "Overview",
+        resume: "Resume coach",
+        match: "Job match",
+        history: "My history"
+      };
+      let resumeName = "Pasted resume";
+      let history = readHistory();
+      let toastTimer;
+
+      function readHistory() {
+        try {
+          const value = JSON.parse(localStorage.getItem("careerlens.history") || "[]");
+          return Array.isArray(value) ? value.filter((item) =>
+            item && typeof item.name === "string" && Number.isInteger(item.score) &&
+            typeof item.date === "string" && typeof item.type === "string"
+          ).slice(0, 10) : [];
+        } catch {
+          showToast("Saved history could not be read and was reset.", true);
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem("careerlens.history", JSON.stringify(history));
+          return true;
+        } catch {
+          showToast("Your review is ready, but browser history could not be saved.", true);
+          return false;
+        }
+      }
+
+      function showToast(message, isError = false) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.toggle("error", isError);
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 4200);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+      }
+
+      function navigate(name) {
+        if (!pageTitles[name]) return;
+        $$(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${name}`));
+        $$(".nav [data-view]").forEach((button) => {
+          if (button.dataset.view === name) button.setAttribute("aria-current", "page");
+          else button.removeAttribute("aria-current");
+        });
+        $("#crumbTitle").textContent = pageTitles[name];
+        $("#sidebar").classList.remove("open");
+        $("#scrim").classList.remove("show");
+        if (name === "history") renderHistory();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      $$(".nav [data-view], [data-navigate], .brand[data-view]").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.preventDefault();
+          navigate(button.dataset.view || button.dataset.navigate);
+        });
+      });
+
+      $("#menuButton").addEventListener("click", () => {
+        $("#sidebar").classList.add("open");
+        $("#scrim").classList.add("show");
+      });
+      $("#scrim").addEventListener("click", () => {
+        $("#sidebar").classList.remove("open");
+        $("#scrim").classList.remove("show");
+      });
+
+      const themeButton = $("#themeButton");
+      try {
+        if (localStorage.getItem("careerlens.theme") === "light") document.body.classList.add("light");
+      } catch {
+        showToast("Theme preference could not be loaded.", true);
+      }
+      themeButton.addEventListener("click", () => {
+        document.body.classList.toggle("light");
+        try {
+          localStorage.setItem("careerlens.theme", document.body.classList.contains("light") ? "light" : "dark");
+        } catch {
+          showToast("Theme changed, but this browser could not save the preference.", true);
+        }
+      });
+
+      function syncButtons() {
+        const hasResume = Boolean($("#resumeText").value.trim());
+        const consentedToResume = $("#consentResume").checked;
+        $("#analyzeButton").disabled = !hasResume || !consentedToResume;
+        $("#resumeHint").textContent = !hasResume
+          ? "Add resume text and confirm the privacy notice to continue."
+          : consentedToResume
+            ? "Your resume is ready for an AI review."
+            : "Confirm the privacy notice before sending resume text.";
+        $("#matchButton").disabled = !hasResume || !$("#jobText").value.trim() || !$("#consentMatch").checked;
+      }
+
+      $("#resumeText").addEventListener("input", syncButtons);
+      $("#jobText").addEventListener("input", syncButtons);
+      $("#consentResume").addEventListener("change", syncButtons);
+      $("#consentMatch").addEventListener("change", syncButtons);
+
+      function pdfText(buffer) {
+        const source = new TextDecoder("latin1").decode(buffer);
+        const parts = [...source.matchAll(/\(([^()]*(?:\\.[^()]*)*)\)\s*Tj/g)]
+          .map((match) => match[1].replace(/\\([()\\])/g, "$1"));
+        for (const match of source.matchAll(/\[((?:.|\n)*?)\]\s*TJ/g)) {
+          parts.push(...[...match[1].matchAll(/\(([^()]*)\)/g)].map((item) => item[1]));
+        }
+        const text = parts.join(" ").replace(/\\n/g, "\n").trim();
+        if (!text) throw new Error("No selectable text found. This may be a scanned or complex PDF; try TXT or DOCX.");
+        return text;
+      }
+
+      function xmlToText(xml) {
+        const documentXml = new DOMParser().parseFromString(xml, "application/xml");
+        if (documentXml.querySelector("parsererror")) throw new Error("This DOCX file could not be read.");
+        return documentXml.documentElement.textContent.replace(/\s+/g, " ").trim();
+      }
+
+      async function docxText(buffer) {
+        const bytes = new Uint8Array(buffer);
+        const view = new DataView(buffer);
+        for (let index = bytes.length - 22; index >= Math.max(0, bytes.length - 65558); index--) {
+          if (index + 22 > bytes.length || view.getUint32(index, true) !== 0x06054b50) continue;
+          const entries = view.getUint16(index + 10, true);
+          let position = view.getUint32(index + 16, true);
+          for (let entry = 0; entry < entries && position + 46 <= bytes.length; entry++) {
+            if (view.getUint32(position, true) !== 0x02014b50) break;
+            const method = view.getUint16(position + 10, true);
+            const compressedSize = view.getUint32(position + 20, true);
+            const fileNameLength = view.getUint16(position + 28, true);
+            const extraLength = view.getUint16(position + 30, true);
+            const commentLength = view.getUint16(position + 32, true);
+            const localOffset = view.getUint32(position + 42, true);
+            const entryName = new TextDecoder().decode(bytes.slice(position + 46, position + 46 + fileNameLength));
+            if (entryName === "word/document.xml") {
+              const localNameLength = view.getUint16(localOffset + 26, true);
+              const localExtraLength = view.getUint16(localOffset + 28, true);
+              const start = localOffset + 30 + localNameLength + localExtraLength;
+              const chunk = bytes.slice(start, start + compressedSize);
+              if (method === 0) return xmlToText(new TextDecoder().decode(chunk));
+              if (method === 8 && "DecompressionStream" in window) {
+                const stream = new Blob([chunk]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+                return xmlToText(await new Response(stream).text());
+              }
+              throw new Error("This browser cannot unpack this DOCX file. Try saving it as TXT.");
+            }
+            position += 46 + fileNameLength + extraLength + commentLength;
+          }
+          break;
+        }
+        throw new Error("Could not find readable text in this DOCX file.");
+      }
+
+      async function loadFile(file) {
+        if (!file) return;
+        if (file.size > 10 * 1024 * 1024) {
+          showToast("That file is over the 10 MB limit.", true);
+          return;
+        }
+        const extension = file.name.split(".").pop().toLowerCase();
+        $("#fileStatus").textContent = `Reading ${file.name} locally…`;
+        try {
+          let text;
+          if (extension === "txt") text = await file.text();
+          else if (extension === "pdf") text = pdfText(await file.arrayBuffer());
+          else if (extension === "docx") text = await docxText(await file.arrayBuffer());
+          else throw new Error("Choose a PDF, DOCX, or TXT file.");
+          if (!text.trim()) throw new Error("No readable text was found in this file.");
+          if (text.length > 50_000) throw new Error("Extracted text exceeds the 50,000-character limit.");
+          resumeName = file.name;
+          $("#resumeText").value = text;
+          $("#fileStatus").textContent = `${file.name} · text extracted locally. Review it before sending.`;
+          syncButtons();
+        } catch (error) {
+          $("#fileStatus").textContent = "";
+          showToast(error.message || "This file could not be read.", true);
+        } finally {
+          $("#fileInput").value = "";
+        }
+      }
+
+      $("#browseButton").addEventListener("click", () => $("#fileInput").click());
+      $("#fileInput").addEventListener("change", (event) => loadFile(event.target.files[0]));
+      $("#sampleButton").addEventListener("click", () => {
+        resumeName = "Sample Student Resume";
+        $("#resumeText").value = sampleResume;
+        $("#fileStatus").textContent = "Sample resume loaded. It is not sent until you confirm and analyze.";
+        syncButtons();
+      });
+      $("#clearResumeButton").addEventListener("click", () => {
+        resumeName = "Pasted resume";
+        $("#resumeText").value = "";
+        $("#fileStatus").textContent = "";
+        $("#analysisResult").replaceChildren();
+        $("#consentResume").checked = false;
+        $("#consentMatch").checked = false;
+        syncButtons();
+      });
+
+      const dropzone = $("#dropzone");
+      dropzone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        dropzone.classList.add("over");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("over"));
+      dropzone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        dropzone.classList.remove("over");
+        loadFile(event.dataTransfer.files[0]);
+      });
+
+      async function callAi(endpoint, payload) {
+        let response;
+        try {
+          response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch {
+          throw new Error("Could not reach the app server. Start it with npm start and try again.");
+        }
+        let result;
+        try {
+          result = await response.json();
+        } catch {
+          throw new Error("The app server returned an unreadable response.");
+        }
+        if (!response.ok) throw new Error(result.error || `Request failed (${response.status}).`);
+        return result;
+      }
+
+      function resultCard(result, type) {
+        const label = type === "analysis" ? "Resume review" : "Role comparison";
+        const lists = [
+          ["Strengths", result.strengths],
+          [type === "analysis" ? "Suggestions to consider" : "Potential gaps", result.improvements],
+          ...(type === "match" ? [["Practical next steps", result.nextSteps]] : [])
+        ];
+        return `<article class="card result">
+          <div class="card-head"><div><h2>${label}</h2><p>AI-generated coaching · review the suggestions before acting.</p></div><span class="badge">ADVISORY ONLY</span></div>
+          <div class="result-grid">
+            <div class="score-ring" style="--score:${result.score}" role="img" aria-label="Advisory score ${result.score} out of 100"><div class="score-ring-inner"><b>${result.score}</b><span>out of 100</span></div></div>
+            <div><h3 class="result-title">${type === "analysis" ? "A snapshot of your resume" : "How your experience connects"}</h3><p class="result-summary">${escapeHtml(result.summary)}</p></div>
+          </div>
+          <div class="result-columns">${lists.map(([title, items]) => `<section class="result-block"><h3>${escapeHtml(title)}</h3>${items.length ? `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : '<p class="helper">No items returned.</p>'}</section>`).join("")}</div>
+          ${type === "analysis" && result.skills.length ? `<div class="skill-tags" aria-label="Skills recognized">${result.skills.map((skill) => `<span class="skill-tag">${escapeHtml(skill)}</span>`).join("")}</div>` : ""}
+          <p class="helper">This score is an AI-generated coaching aid, not an objective measure, interview prediction, or hiring recommendation.</p>
+        </article>`;
+      }
+
+      function saveReview(score, type) {
+        history.unshift({ name: resumeName, score, date: new Date().toISOString(), type });
+        history = history.slice(0, 10);
+        saveHistory();
+        updateDashboard();
+        renderHistory();
+      }
+
+      function setBusy(button, busy, label) {
+        button.disabled = busy;
+        button.textContent = busy ? "Working…" : label;
+        if (!busy) syncButtons();
+      }
+
+      $("#analyzeButton").addEventListener("click", async () => {
+        const button = $("#analyzeButton");
+        if (!$("#consentResume").checked || !$("#resumeText").value.trim()) return;
+        setBusy(button, true, "Analyze with AI →");
+        $("#analysisResult").innerHTML = '<article class="card result empty-state">Reviewing your resume…</article>';
+        try {
+          const result = await callAi("/api/analyze", { resumeText: $("#resumeText").value });
+          $("#analysisResult").innerHTML = resultCard(result, "analysis");
+          saveReview(result.score, "Resume review");
+          $("#analysisResult").scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast("Your AI review is ready.");
+        } catch (error) {
+          $("#analysisResult").innerHTML = `<article class="card result" role="alert"><strong>Review could not be completed.</strong><p class="helper">${escapeHtml(error.message)}</p></article>`;
+        } finally {
+          setBusy(button, false, "Analyze with AI →");
+        }
+      });
+
+      $("#jobSampleButton").addEventListener("click", () => {
+        $("#jobText").value = sampleJob;
+        syncButtons();
+      });
+      $("#matchButton").addEventListener("click", async () => {
+        const button = $("#matchButton");
+        const resumeText = $("#resumeText").value.trim();
+        const jobDescription = $("#jobText").value.trim();
+        if (!$("#consentMatch").checked || !resumeText || !jobDescription) return;
+        setBusy(button, true, "Compare with AI →");
+        $("#matchResult").innerHTML = '<article class="card result empty-state">Comparing your resume with the role…</article>';
+        try {
+          const result = await callAi("/api/match", { resumeText, jobDescription });
+          $("#matchResult").innerHTML = resultCard(result, "match");
+          saveReview(result.score, "Job comparison");
+          $("#matchResult").scrollIntoView({ behavior: "smooth", block: "start" });
+          showToast("Your role comparison is ready.");
+        } catch (error) {
+          $("#matchResult").innerHTML = `<article class="card result" role="alert"><strong>Comparison could not be completed.</strong><p class="helper">${escapeHtml(error.message)}</p></article>`;
+        } finally {
+          setBusy(button, false, "Compare with AI →");
+        }
+      });
+
+      function updateDashboard() {
+        $("#statReviews").textContent = String(history.length);
+        $("#statScore").textContent = history.length ? `${history[0].score}/100` : "—";
+        $("#statScoreNote").textContent = history.length
+          ? `${history[0].type} · ${new Date(history[0].date).toLocaleDateString()}`
+          : "Your first review is one step away.";
+      }
+
+      function renderHistory() {
+        const body = $("#historyBody");
+        $("#historyCaption").textContent = history.length
+          ? `${history.length} recent review${history.length === 1 ? "" : "s"} saved on this device.`
+          : "No reviews yet.";
+        if (!history.length) {
+          body.innerHTML = '<tr><td colspan="4" class="empty-state">Your reviews will appear here after you choose to analyze or compare.</td></tr>';
+          return;
+        }
+        body.innerHTML = history.map((item) => `<tr>
+          <td><b>${escapeHtml(item.name)}</b></td>
+          <td>${escapeHtml(new Date(item.date).toLocaleDateString())}</td>
+          <td><span class="score-chip">${item.score}/100</span></td>
+          <td>${escapeHtml(item.type)}</td>
+        </tr>`).join("");
+      }
+
+      $("#clearHistoryButton").addEventListener("click", () => {
+        history = [];
+        saveHistory();
+        updateDashboard();
+        renderHistory();
+        showToast("Local review history cleared.");
+      });
+
+      updateDashboard();
+      renderHistory();
+      syncButtons();
+    })();
+  </script>
+</body>
+</html>
