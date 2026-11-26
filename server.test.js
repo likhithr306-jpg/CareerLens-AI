@@ -75,6 +75,73 @@ test("validates analysis output from the AI provider", async () => {
   }
 });
 
+test("compares a resume with a job description using the requested role", async () => {
+  const mockServer = createServer({
+    apiKey: "test-key",
+    fetchImpl: async (_url, options) => {
+      const request = JSON.parse(options.body);
+      assert.match(request.messages[1].content, /Frontend role requirements/);
+      return Response.json({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              score: 67,
+              summary: "Several skills align with the role.",
+              strengths: ["React project experience"],
+              improvements: ["Show testing experience"],
+              nextSteps: ["Add a truthful testing example"]
+            })
+          }
+        }]
+      });
+    }
+  });
+  await new Promise((resolve) => mockServer.listen(0, "127.0.0.1", resolve));
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${mockServer.address().port}/api/match`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        resumeText: "Resume with React project experience.",
+        jobDescription: "Frontend role requirements: React and testing."
+      })
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      score: 67,
+      summary: "Several skills align with the role.",
+      strengths: ["React project experience"],
+      improvements: ["Show testing experience"],
+      nextSteps: ["Add a truthful testing example"]
+    });
+  } finally {
+    await new Promise((resolve, reject) => mockServer.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
+test("treats malformed provider summaries as upstream errors", async () => {
+  const mockServer = createServer({
+    apiKey: "test-key",
+    fetchImpl: async () => Response.json({
+      choices: [{ message: { content: JSON.stringify({ score: 70, summary: "", strengths: [], improvements: [], skills: [] }) } }]
+    })
+  });
+  await new Promise((resolve) => mockServer.listen(0, "127.0.0.1", resolve));
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${mockServer.address().port}/api/analyze`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ resumeText: "Resume text with enough detail for a summary." })
+    });
+    assert.equal(response.status, 502);
+    assert.match((await response.json()).error, /valid summary/);
+  } finally {
+    await new Promise((resolve, reject) => mockServer.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
 test("rejects oversized resume text before contacting the provider", async () => {
   const response = await fetch(`${origin}/api/analyze`, {
     method: "POST",

@@ -71,10 +71,13 @@ function parseAiResult(content, kind) {
   if (!result || !Number.isInteger(result.score) || result.score < 0 || result.score > 100) {
     throw new HttpError(502, "The AI response did not contain a valid score. Please try again.");
   }
+  if (typeof result.summary !== "string" || !result.summary.trim() || result.summary.length > 1_000) {
+    throw new HttpError(502, "The AI response did not contain a valid summary. Please try again.");
+  }
 
   const common = {
     score: result.score,
-    summary: textField(result.summary, "AI summary", 1_000),
+    summary: result.summary.trim(),
     strengths: strings(result.strengths, "strengths"),
     improvements: strings(result.improvements, "improvements")
   };
